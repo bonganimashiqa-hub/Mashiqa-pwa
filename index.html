@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Mashiqa" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <title>Mashiqa Future Goals</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    /* ── DARK THEME (default) ── */
+    :root {
+      --bg: #000000;
+      --bg2: #0a0a0a;
+      --surface: #141414;
+      --surface2: #1a1a1a;
+      --border: #2a2a2a;
+      --text: #f5f5f5;
+      --text2: #a0a0a0;
+      --muted: #555555;
+      --accent: #ffffff;
+      --accent-bg: #1f1f1f;
+      --green: #4ade80;
+      --red: #f87171;
+      --yellow: #fbbf24;
+      --teal: #2dd4bf;
+      --toggle-bg: #1f1f1f;
+      --toggle-knob: #ffffff;
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    /* ── LIGHT THEME ── */
+    [data-theme="light"] {
+      --bg: #ffffff;
+      --bg2: #f9f9f9;
+      --surface: #f0f0f0;
+      --surface2: #e8e8e8;
+      --border: #d4d4d4;
+      --text: #0a0a0a;
+      --text2: #555555;
+      --muted: #999999;
+      --accent: #000000;
+      --accent-bg: #e0e0e0;
+      --green: #16a34a;
+      --red: #dc2626;
+      --yellow: #d97706;
+      --teal: #0d9488;
+      --toggle-bg: #e0e0e0;
+      --toggle-knob: #000000;
+    }
+
+    html, body {
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      overscroll-behavior: none;
+      transition: background 0.25s, color 0.25s;
+    }
+    body { display: flex; flex-direction: column; max-width: 480px; margin: 0 auto; }
+
+    /* ── HEADER ── */
+    .header {
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      padding: 52px 20px 0;
+      position: sticky; top: 0; z-index: 100;
+    }
+    .header-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .logo-wrap {}
+    .logo { font-size: 20px; font-weight: 900; color: var(--text); letter-spacing: -0.5px; line-height: 1; }
+    .logo-sub { font-size: 10px; font-weight: 600; color: var(--muted); letter-spacing: 2px; text-transform: uppercase; margin-top: 2px; }
+    .header-right { display: flex; align-items: center; gap: 10px; }
+    .month-badge { background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 4px 10px; font-size: 11px; color: var(--text2); font-weight: 600; }
+
+    /* ── DARK/LIGHT TOGGLE ── */
+    .theme-toggle { position: relative; width: 44px; height: 24px; cursor: pointer; }
+    .theme-toggle input { opacity: 0; width: 0; height: 0; position: absolute; }
+    .toggle-track { position: absolute; inset: 0; background: var(--toggle-bg); border: 1px solid var(--border); border-radius: 20px; transition: background 0.25s; }
+    .toggle-knob { position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; background: var(--toggle-knob); border-radius: 50%; transition: transform 0.25s, background 0.25s; font-size: 10px; display: flex; align-items: center; justify-content: center; }
+    .theme-toggle input:checked ~ .toggle-track { background: var(--toggle-bg); }
+    .theme-toggle input:checked ~ .toggle-knob { transform: translateX(20px); }
+
+    /* ── TABS ── */
+    .tab-bar { display: flex; gap: 0; overflow-x: auto; scrollbar-width: none; border-top: 1px solid var(--border); margin: 0 -20px; padding: 0 20px; }
+    .tab-bar::-webkit-scrollbar { display: none; }
+    .tab { flex-shrink: 0; padding: 10px 13px; border: none; background: none; color: var(--muted); font-size: 12px; font-weight: 700; cursor: pointer; border-bottom: 2px solid transparent; transition: all 0.15s; white-space: nowrap; letter-spacing: 0.3px; }
+    .tab.active { color: var(--text); border-bottom-color: var(--text); }
+
+    /* ── CONTENT ── */
+    .content { flex: 1; overflow-y: auto; padding: 20px 16px calc(28px + var(--safe-bottom)); -webkit-overflow-scrolling: touch; }
+
+    /* ── CARDS ── */
+    .card { background: var(--surface); border-radius: 16px; padding: 18px; margin-bottom: 14px; border: 1px solid var(--border); }
+    .card-title { font-size: 10px; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 14px; }
+
+    /* ── STATS ── */
+    .stat-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
+    .stat { background: var(--surface); border-radius: 14px; padding: 14px 10px; border: 1px solid var(--border); text-align: center; }
+    .stat-label { font-size: 9px; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; }
+    .stat-val { font-size: 17px; font-weight: 900; color: var(--text); margin-top: 5px; line-height: 1; }
+    .stat-val.positive { color: var(--green); }
+    .stat-val.negative { color: var(--red); }
+
+    /* ── PROGRESS ── */
+    .prog-track { background: var(--surface2); border-radius: 6px; height: 7px; overflow: hidden; margin-top: 5px; }
+    .prog-fill { height: 100%; border-radius: 6px; transition: width 0.5s ease; }
+
+    /* ── TRANSACTIONS ── */
+    .tx-item { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--border); }
+    .tx-item:last-child { border-bottom: none; }
+    .tx-icon { width: 40px; height: 40px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 17px; flex-shrink: 0; background: var(--surface2); }
+    .tx-info { flex: 1; min-width: 0; }
+    .tx-name { font-size: 14px; font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .tx-meta { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .tx-amount { font-size: 15px; font-weight: 800; flex-shrink: 0; }
+    .tx-amount.income { color: var(--green); }
+    .tx-amount.expense { color: var(--red); }
+
+    /* ── FORMS ── */
+    .form-row { display: flex; gap: 8px; margin-bottom: 10px; }
+    .input, .select {
+      background: var(--surface2); border: 1px solid var(--border);
+      border-radius: 10px; padding: 11px 13px; color: var(--text);
+      font-size: 14px; width: 100%; outline: none; -webkit-appearance: none;
+      transition: border-color 0.15s;
+    }
+    .input::placeholder { color: var(--muted); }
+    .input:focus, .select:focus { border-color: var(--text); }
+    .input.half, .select.half { flex: 1; min-width: 0; }
+    .btn { border: none; border-radius: 10px; padding: 12px 18px; font-size: 14px; font-weight: 800; cursor: pointer; transition: opacity 0.15s; letter-spacing: 0.3px; }
+    .btn:active { opacity: 0.65; }
+    .btn-primary { background: var(--text); color: var(--bg); }
+    .btn-sm { padding: 5px 10px; font-size: 11px; border-radius: 7px; }
+    .btn-ghost { background: var(--surface2); color: var(--text2); border: 1px solid var(--border); }
+
+    /* ── UPLOAD ── */
+    .upload-zone { border: 2px dashed var(--border); border-radius: 14px; padding: 28px 20px; text-align: center; cursor: pointer; }
+    .upload-zone:active { border-color: var(--text); }
+    .upload-icon { font-size: 34px; margin-bottom: 8px; }
+    .upload-title { font-size: 15px; font-weight: 700; color: var(--text); }
+    .upload-sub { font-size: 12px; color: var(--muted); margin-top: 4px; }
+    .upload-msg { margin-top: 10px; font-size: 13px; padding: 8px 12px; border-radius: 8px; font-weight: 600; }
+    .upload-msg.success { background: #16a34a22; color: var(--green); }
+    .upload-msg.warn { background: #d9770622; color: var(--yellow); }
+    .upload-msg.error { background: #dc262622; color: var(--red); }
+
+    /* ── BILLS ── */
+    .bill-item { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--border); }
+    .bill-item:last-child { border-bottom: none; }
+    .bill-check { width: 24px; height: 24px; border-radius: 7px; border: 2px solid var(--border); background: none; cursor: pointer; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 13px; transition: all 0.15s; }
+    .bill-check.checked { background: var(--green); border-color: var(--green); color: #fff; }
+    .bill-info { flex: 1; }
+    .bill-name { font-size: 14px; font-weight: 600; color: var(--text); }
+    .bill-name.paid { text-decoration: line-through; color: var(--muted); }
+    .bill-due { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+    /* ── SAVINGS ── */
+    .saving-card { background: var(--surface); border-radius: 16px; padding: 18px; margin-bottom: 12px; border: 1px solid var(--border); }
+    .saving-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px; }
+    .saving-name { font-size: 16px; font-weight: 800; color: var(--text); }
+    .saving-sub { font-size: 12px; color: var(--muted); margin-top: 3px; }
+    .saving-pct { font-size: 24px; font-weight: 900; }
+    .saving-add-row { display: flex; gap: 8px; margin-top: 12px; align-items: center; }
+
+    /* ── BUDGET ── */
+    .budget-row { margin-bottom: 16px; padding-bottom: 14px; border-bottom: 1px solid var(--border); }
+    .budget-row:last-child { border-bottom: none; margin-bottom: 0; }
+    .budget-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+    .budget-cat { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; color: var(--text); }
+    .budget-dot { width: 8px; height: 8px; border-radius: 2px; flex-shrink: 0; }
+    .budget-amounts { font-size: 12px; color: var(--muted); margin-bottom: 5px; }
+    .budget-amounts.over { color: var(--red); }
+    .edit-btn { background: var(--surface2); border: 1px solid var(--border); border-radius: 7px; padding: 3px 9px; font-size: 11px; color: var(--text2); cursor: pointer; font-weight: 700; }
+
+    /* ── DONUT ── */
+    .donut-wrap { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+    .legend-item { display: flex; align-items: center; gap: 7px; margin-bottom: 7px; font-size: 12px; }
+    .legend-dot { width: 9px; height: 9px; border-radius: 2px; flex-shrink: 0; }
+
+    /* ── MISC ── */
+    .empty { text-align: center; padding: 32px 16px; color: var(--muted); font-size: 14px; }
+    .empty-icon { font-size: 34px; margin-bottom: 8px; }
+    .divider { height: 1px; background: var(--border); margin: 4px 0 14px; }
+    .sum-row { display: flex; justify-content: space-between; padding: 5px 0; font-size: 14px; }
+    .sum-row .label { color: var(--muted); }
+    .sum-row .val { font-weight: 800; color: var(--text); }
+
+    /* ── TOAST ── */
+    .toast {
+      position: fixed; bottom: calc(24px + var(--safe-bottom)); left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: var(--text); color: var(--bg);
+      padding: 10px 22px; border-radius: 22px;
+      font-size: 13px; font-weight: 700;
+      transition: transform 0.3s ease; z-index: 999; white-space: nowrap;
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); }
+
+    /* ── SPLASH ── */
+    .splash { position: fixed; inset: 0; background: var(--bg); display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 9999; transition: opacity 0.5s; }
+    .splash-logo { font-size: 36px; font-weight: 900; color: var(--text); letter-spacing: -1px; }
+    .splash-sub { font-size: 11px; font-weight: 700; color: var(--muted); letter-spacing: 3px; text-transform: uppercase; margin-top: 6px; }
+    .splash-ring { width: 60px; height: 60px; border: 3px solid var(--border); border-top-color: var(--text); border-radius: 50%; animation: spin 0.9s linear infinite; margin-bottom: 24px; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+
+<!-- Splash screen -->
+<div class="splash" id="splash">
+  <div class="splash-ring"></div>
+  <div class="splash-logo">Mashiqa</div>
+  <div class="splash-sub">Future Goals</div>
+</div>
+
+<!-- Header -->
+<div class="header">
+  <div class="header-top">
+    <div class="logo-wrap">
+      <div class="logo">Mashiqa</div>
+      <div class="logo-sub">Future Goals</div>
+    </div>
+    <div class="header-right">
+      <div class="month-badge" id="monthBadge"></div>
+      <label class="theme-toggle" title="Toggle dark/light mode">
+        <input type="checkbox" id="themeToggle" onchange="toggleTheme()" />
+        <div class="toggle-track"></div>
+        <div class="toggle-knob" id="toggleKnob">🌙</div>
+      </label>
+    </div>
+  </div>
+  <div class="tab-bar">
+    <button class="tab active" onclick="switchTab('dashboard')">📊 Overview</button>
+    <button class="tab" onclick="switchTab('transactions')">💳 Transactions</button>
+    <button class="tab" onclick="switchTab('budgets')">🎯 Budgets</button>
+    <button class="tab" onclick="switchTab('bills')">📋 Bills</button>
+    <button class="tab" onclick="switchTab('savings')">🏦 Savings</button>
+  </div>
+</div>
+
+<div class="content" id="content"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+// ── Currency ──────────────────────────────────────────────────────────────────
+const CURRENCY = 'R';
+const LOCALE = 'en-ZA';
+
+function formatCurrency(n) {
+  return CURRENCY + Math.abs(n).toLocaleString(LOCALE, {minimumFractionDigits:2, maximumFractionDigits:2});
+}
+
+// ── Theme ─────────────────────────────────────────────────────────────────────
+let isDark = localStorage.getItem('mashiqa_theme') !== 'light';
+
+function applyTheme() {
+  document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+  const knob = document.getElementById('toggleKnob');
+  const toggle = document.getElementById('themeToggle');
+  if (knob) knob.textContent = isDark ? '🌙' : '☀️';
+  if (toggle) toggle.checked = !isDark;
+}
+
+function toggleTheme() {
+  isDark = !isDark;
+  localStorage.setItem('mashiqa_theme', isDark ? 'dark' : 'light');
+  applyTheme();
+}
+
+applyTheme();
+
+// ── State ─────────────────────────────────────────────────────────────────────
+const CAT_COLORS = {
+  Housing:'#a78bfa', Food:'#fbbf24', Transport:'#34d399', Utilities:'#60a5fa',
+  Health:'#f472b6', Entertainment:'#c084fc', Shopping:'#fb923c', Savings:'#2dd4bf', Income:'#4ade80', Other:'#94a3b8'
+};
+const CAT_ICONS = {
+  Housing:'🏠', Food:'🍔', Transport:'🚗', Utilities:'💡', Health:'❤️',
+  Entertainment:'🎮', Shopping:'🛍️', Savings:'🏦', Income:'💰', Other:'📦'
+};
+const CATS = Object.keys(CAT_COLORS);
+const EXPENSE_CATS = CATS.filter(c => c !== 'Income');
+
+function defaultState() {
+  return {
+    transactions: [],
+    budgets: {Housing:5000,Food:3000,Transport:1500,Utilities:1000,Health:800,Entertainment:1000,Shopping:2000,Savings:2000,Other:500},
+    bills: [],
+    savings: []
+  };
+}
+
+let state = (() => {
+  try {
+    const s = localStorage.getItem('mashiqa_state');
+    if (!s) return defaultState();
+    const parsed = JSON.parse(s);
+    // Validate required keys exist (handles schema changes between versions)
+    const def = defaultState();
+    return {
+      transactions: Array.isArray(parsed.transactions) ? parsed.transactions : def.transactions,
+      budgets: (parsed.budgets && typeof parsed.budgets === 'object') ? {...def.budgets, ...parsed.budgets} : def.budgets,
+      bills: Array.isArray(parsed.bills) ? parsed.bills : def.bills,
+      savings: Array.isArray(parsed.savings) ? parsed.savings : def.savings,
+    };
+  } catch(e) {
+    console.warn('Mashiqa: failed to load saved state, resetting.', e);
+    localStorage.removeItem('mashiqa_state');
+    return defaultState();
+  }
+})();
+
+function saveState() {
+  try { localStorage.setItem('mashiqa_state', JSON.stringify(state)); } catch {}
+}
+
+// ── CSV Parser ────────────────────────────────────────────────────────────────
+function guessCategory(desc) {
+  const d = desc.toLowerCase();
+  if (/salary|payroll|deposit|income|wages|nsfas|sassa/.test(d)) return 'Income';
+  if (/rent|mortgage|housing|landlord|body corp/.test(d)) return 'Housing';
+  if (/grocery|checkers|pick n pay|woolworths|shoprite|spar|food|restaurant|cafe|kfc|mcdonald|pizza|uber eat|mr d|takealot food/.test(d)) return 'Food';
+  if (/uber|bolt|fuel|petrol|engen|bp |shell|sasol|parking|gautrain|taxi|bus|prasa/.test(d)) return 'Transport';
+  if (/eskom|city power|water|internet|telkom|mtn|vodacom|cell c|rain |fibre/.test(d)) return 'Utilities';
+  if (/clicks|dis-chem|pharmacy|hospital|doctor|health|dentist|medical aid/.test(d)) return 'Health';
+  if (/netflix|showmax|dstv|spotify|cinema|entertainment|apple/.test(d)) return 'Entertainment';
+  if (/amazon|takealot|mr price|truworths|foschini|shopping|edgars/.test(d)) return 'Shopping';
+  if (/savings|save|transfer/.test(d)) return 'Savings';
+  return 'Other';
+}
+
+function parseCSV(text) {
+  const lines = text.trim().split(/\r?\n/).filter(l => l.trim());
+  if (lines.length < 2) return [];
+  const headers = lines[0].split(',').map(h => h.trim().toLowerCase().replace(/"/g,''));
+  const dateIdx = headers.findIndex(h => /date/.test(h));
+  const descIdx = headers.findIndex(h => /desc|narr|memo|detail|payee|ref|particulars/.test(h));
+  const amtIdx  = headers.findIndex(h => /amount|debit|credit|value|sum/.test(h));
+  const txs = [];
+  for (let i = 1; i < lines.length; i++) {
+    const cols = (lines[i].match(/(".*?"|[^,]+)/g)||[]).map(c=>c.replace(/"/g,'').trim());
+    const raw = {
+      date: cols[dateIdx>=0?dateIdx:0]||'',
+      description: cols[descIdx>=0?descIdx:1]||'Transaction',
+      amount: parseFloat((cols[amtIdx>=0?amtIdx:2]||'0').replace(/[^0-9.\-]/g,''))||0
+    };
+    if (!isNaN(raw.amount) && raw.amount !== 0) {
+      txs.push({ id: Date.now()+i, date: raw.date, description: raw.description, amount: raw.amount, category: guessCategory(raw.description), type: raw.amount>0?'income':'expense' });
+    }
+  }
+  return txs;
+}
+
+// ── Totals ────────────────────────────────────────────────────────────────────
+function calcTotals() {
+  const income = state.transactions.filter(t=>t.type==='income').reduce((s,t)=>s+Math.abs(t.amount),0);
+  const expenses = state.transactions.filter(t=>t.type==='expense').reduce((s,t)=>s+Math.abs(t.amount),0);
+  const byCategory = {};
+  state.transactions.filter(t=>t.type==='expense').forEach(t => { byCategory[t.category]=(byCategory[t.category]||0)+Math.abs(t.amount); });
+  return {income, expenses, balance: income-expenses, byCategory};
+}
+
+// ── Toast ─────────────────────────────────────────────────────────────────────
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg; el.classList.add('show');
+  setTimeout(()=>el.classList.remove('show'), 2500);
+}
+
+// ── Donut ─────────────────────────────────────────────────────────────────────
+function donutSVG(data, size=130) {
+  const total = data.reduce((s,d)=>s+d.value,0);
+  if (total===0) return '<div class="empty"><div class="empty-icon">📊</div>No spending data yet</div>';
+  const cx=size/2, cy=size/2, r=size*0.38, inner=size*0.22;
+  let cum=0, paths='';
+  function polar(pct,rad){const a=pct*2*Math.PI-Math.PI/2;return[cx+rad*Math.cos(a),cy+rad*Math.sin(a)];}
+  data.forEach(d=>{
+    const pct=d.value/total;
+    if(pct<0.005){cum+=pct;return;}
+    const[x1,y1]=polar(cum,r),[x2,y2]=polar(cum+pct,r);
+    const[ix1,iy1]=polar(cum+pct,inner),[ix2,iy2]=polar(cum,inner);
+    const large=pct>0.5?1:0;
+    paths+=`<path d="M${x1} ${y1} A${r} ${r} 0 ${large} 1 ${x2} ${y2} L${ix1} ${iy1} A${inner} ${inner} 0 ${large} 0 ${ix2} ${iy2}Z" fill="${d.color}" opacity="0.9"/>`;
+    cum+=pct;
+  });
+  const legend=data.filter(d=>d.value/total>0.01).map(d=>`
+    <div class="legend-item">
+      <div class="legend-dot" style="background:${d.color}"></div>
+      <span style="color:var(--text2);flex:1">${d.label}</span>
+      <span style="color:var(--text);font-weight:700">${formatCurrency(d.value)}</span>
+    </div>`).join('');
+  return `<div class="donut-wrap">
+    <svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" style="flex-shrink:0">${paths}
+      <text x="${cx}" y="${cy-6}" text-anchor="middle" fill="currentColor" font-size="9" font-weight="800" opacity="0.5">TOTAL</text>
+      <text x="${cx}" y="${cy+9}" text-anchor="middle" fill="currentColor" font-size="11" font-weight="900">${formatCurrency(total)}</text>
+    </svg>
+    <div style="flex:1;min-width:100px">${legend}</div>
+  </div>`;
+}
+
+// ── Tabs ──────────────────────────────────────────────────────────────────────
+let activeTab = 'dashboard';
+function switchTab(tab) {
+  activeTab = tab;
+  document.querySelectorAll('.tab').forEach(el => {
+    el.classList.toggle('active', el.getAttribute('onclick').includes(`'${tab}'`));
+  });
+  render();
+  document.getElementById('content').scrollTop = 0;
+}
+
+function render() {
+  const c = document.getElementById('content');
+  switch(activeTab) {
+    case 'dashboard': c.innerHTML = renderDashboard(); break;
+    case 'transactions': c.innerHTML = renderTransactions(); break;
+    case 'budgets': c.innerHTML = renderBudgets(); break;
+    case 'bills': c.innerHTML = renderBills(); break;
+    case 'savings': c.innerHTML = renderSavings(); break;
+  }
+}
+
+// ── Dashboard ─────────────────────────────────────────────────────────────────
+function renderDashboard() {
+  const {income,expenses,balance,byCategory}=calcTotals();
+  const donutData=Object.entries(byCategory).map(([label,value])=>({label,value,color:CAT_COLORS[label]||'#94a3b8'}));
+  const budgetRows=Object.entries(state.budgets).map(([cat,limit])=>{
+    const spent=byCategory[cat]||0, pct=Math.min((spent/limit)*100,100), over=spent>limit;
+    return `<div class="budget-row">
+      <div class="budget-top">
+        <div class="budget-cat"><div class="budget-dot" style="background:${CAT_COLORS[cat]}"></div>${cat}</div>
+        <div style="font-size:12px;color:${over?'var(--red)':'var(--muted)';}">${formatCurrency(spent)} / ${formatCurrency(limit)}</div>
+      </div>
+      <div class="prog-track"><div class="prog-fill" style="width:${pct}%;background:${over?'var(--red)':CAT_COLORS[cat]}"></div></div>
+    </div>`;
+  }).join('');
+  const upcomingBills=state.bills.filter(b=>!b.paid).slice(0,3).map(b=>`
+    <div class="tx-item">
+      <div class="tx-icon">${CAT_ICONS[b.category]||'📋'}</div>
+      <div class="tx-info"><div class="tx-name">${b.name}</div><div class="tx-meta">Due day ${b.dueDay} · ${b.category}</div></div>
+      <div class="tx-amount expense">${formatCurrency(b.amount)}</div>
+    </div>`).join('')||'<div class="empty"><div class="empty-icon">🎉</div>All bills paid!</div>';
+
+  return `
+    <div class="stat-row">
+      <div class="stat"><div class="stat-label">Income</div><div class="stat-val positive">${income===0?CURRENCY+'0':formatCurrency(income)}</div></div>
+      <div class="stat"><div class="stat-label">Spent</div><div class="stat-val negative">${expenses===0?CURRENCY+'0':formatCurrency(expenses)}</div></div>
+      <div class="stat"><div class="stat-label">Balance</div><div class="stat-val ${balance>=0?'positive':'negative'}">${formatCurrency(balance)}</div></div>
+    </div>
+    <div class="card"><div class="card-title">Spending Breakdown</div>${donutSVG(donutData)}</div>
+    <div class="card"><div class="card-title">Budget Status</div>${state.transactions.length===0?'<div class="empty"><div class="empty-icon">🎯</div>Import transactions to see your budget status</div>':budgetRows}</div>
+    <div class="card"><div class="card-title">Upcoming Bills</div>${upcomingBills}</div>`;
+}
+
+// ── Transactions ──────────────────────────────────────────────────────────────
+function renderTransactions() {
+  const rows=state.transactions.slice(0,60).map(t=>`
+    <div class="tx-item">
+      <div class="tx-icon">${CAT_ICONS[t.category]||'📦'}</div>
+      <div class="tx-info"><div class="tx-name">${t.description}</div><div class="tx-meta">${t.category}${t.date?' · '+t.date:''}</div></div>
+      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:5px">
+        <div class="tx-amount ${t.type}">${t.type==='income'?'+':'-'}${formatCurrency(t.amount)}</div>
+        <button class="btn btn-sm btn-ghost" onclick="deleteTx(${t.id})">✕</button>
+      </div>
+    </div>`).join('')||'<div class="empty"><div class="empty-icon">💳</div>No transactions yet</div>';
+
+  const catOpts=EXPENSE_CATS.map(c=>`<option value="${c}">${c}</option>`).join('');
+  return `
+    <div class="card">
+      <div class="card-title">Import Bank Statement</div>
+      <div class="upload-zone" onclick="document.getElementById('csvFile').click()">
+        <div class="upload-icon">📂</div>
+        <div class="upload-title">Tap to upload CSV</div>
+        <div class="upload-sub">Export from your bank's app or online portal</div>
+      </div>
+      <input type="file" id="csvFile" accept=".csv" style="display:none" onchange="handleCSV(this)" />
+      <div id="uploadMsg"></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Add Manually</div>
+      <div class="form-row">
+        <input class="input half" id="txDesc" placeholder="Description" />
+        <input class="input half" id="txAmt" type="number" placeholder="Amount (R)" />
+      </div>
+      <div class="form-row">
+        <select class="select half" id="txCat">${catOpts}</select>
+        <select class="select half" id="txType"><option value="expense">Expense</option><option value="income">Income</option></select>
+      </div>
+      <button class="btn btn-primary" style="width:100%" onclick="addTransaction()">Add Transaction</button>
+    </div>
+    <div class="card">
+      <div class="card-title">Transactions (${state.transactions.length})</div>
+      ${rows}
+    </div>`;
+}
+
+function handleCSV(input) {
+  const file=input.files[0]; if(!file)return;
+  const msg=document.getElementById('uploadMsg');
+  msg.innerHTML='<div class="upload-msg warn">Reading file...</div>';
+  const reader=new FileReader();
+  reader.onload=e=>{
+    const parsed=parseCSV(e.target.result);
+    if(parsed.length===0){msg.innerHTML='<div class="upload-msg error">⚠️ No transactions found. Check your CSV has date, description and amount columns.</div>';}
+    else{state.transactions=[...parsed,...state.transactions];saveState();msg.innerHTML=`<div class="upload-msg success">✅ Imported ${parsed.length} transactions!</div>`;showToast(`✅ ${parsed.length} transactions imported`);setTimeout(render,1200);}
+  };
+  reader.readAsText(file); input.value='';
+}
+
+function addTransaction() {
+  const desc=document.getElementById('txDesc').value.trim();
+  const amt=parseFloat(document.getElementById('txAmt').value);
+  const cat=document.getElementById('txCat').value;
+  const type=document.getElementById('txType').value;
+  if(!desc||isNaN(amt)||amt<=0){showToast('⚠️ Please fill in description and amount');return;}
+  state.transactions.unshift({id:Date.now(),date:new Date().toLocaleDateString('en-ZA'),description:desc,amount:type==='expense'?-amt:amt,category:cat,type});
+  saveState(); showToast('✅ Transaction added'); render();
+}
+
+function deleteTx(id){state.transactions=state.transactions.filter(t=>t.id!==id);saveState();render();}
+
+// ── Budgets ───────────────────────────────────────────────────────────────────
+function renderBudgets() {
+  const {byCategory}=calcTotals();
+  const rows=Object.entries(state.budgets).map(([cat,limit])=>{
+    const spent=byCategory[cat]||0,pct=Math.min((spent/limit)*100,100),over=spent>limit;
+    return `<div class="budget-row">
+      <div class="budget-top">
+        <div class="budget-cat"><div class="budget-dot" style="background:${CAT_COLORS[cat]}"></div>${CAT_ICONS[cat]} ${cat}</div>
+        <button class="edit-btn" onclick="editBudget('${cat}',${limit})">${formatCurrency(limit)}/mo ✏️</button>
+      </div>
+      <div class="budget-amounts ${over?'over':''}">Spent ${formatCurrency(spent)} · ${over?formatCurrency(Math.abs(limit-spent))+' over':formatCurrency(limit-spent)+' left'}</div>
+      <div class="prog-track"><div class="prog-fill" style="width:${pct}%;background:${over?'var(--red)':CAT_COLORS[cat]}"></div></div>
+    </div>`;
+  }).join('');
+  const total=Object.values(state.budgets).reduce((s,v)=>s+v,0);
+  return `<div class="card">
+    <div class="card-title">Monthly Budget Goals</div>
+    <div style="margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid var(--border)">
+      <div class="sum-row"><span class="label">Total monthly budget</span><span class="val">${formatCurrency(total)}</span></div>
+    </div>
+    ${rows}
+  </div>`;
+}
+
+function editBudget(cat,current) {
+  const val=prompt(`Set monthly budget for ${cat} (R):`,current);
+  if(val===null)return;
+  const n=parseFloat(val);
+  if(isNaN(n)||n<0){showToast('⚠️ Enter a valid number');return;}
+  state.budgets[cat]=n; saveState(); showToast(`✅ ${cat} budget updated`); render();
+}
+
+// ── Bills ─────────────────────────────────────────────────────────────────────
+function renderBills() {
+  const total=state.bills.reduce((s,b)=>s+b.amount,0);
+  const unpaid=state.bills.filter(b=>!b.paid).reduce((s,b)=>s+b.amount,0);
+  const catOpts=EXPENSE_CATS.map(c=>`<option value="${c}">${c}</option>`).join('');
+  const billRows=state.bills.map(b=>`
+    <div class="bill-item" style="opacity:${b.paid?0.45:1}">
+      <div class="bill-check ${b.paid?'checked':''}" onclick="toggleBill(${b.id})">${b.paid?'✓':''}</div>
+      <div class="bill-info">
+        <div class="bill-name ${b.paid?'paid':''}">${b.name}</div>
+        <div class="bill-due">${b.category} · Due day ${b.dueDay}</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px">
+        <span style="font-weight:800;color:${b.paid?'var(--muted)':'var(--yellow)'}">${formatCurrency(b.amount)}</span>
+        <button onclick="deleteBill(${b.id})" style="background:none;border:none;color:var(--muted);cursor:pointer;font-size:16px">🗑</button>
+      </div>
+    </div>`).join('')||'<div class="empty"><div class="empty-icon">📋</div>No bills added yet — add your first one above</div>';
+
+  return `
+    <div class="card">
+      <div class="card-title">Add Bill / Subscription</div>
+      <div class="form-row">
+        <input class="input half" id="billName" placeholder="e.g. DStv" />
+        <input class="input half" id="billAmt" type="number" placeholder="Amount (R)" />
+      </div>
+      <div class="form-row">
+        <input class="input half" id="billDay" type="number" placeholder="Due day (1–31)" min="1" max="31" />
+        <select class="select half" id="billCat">${catOpts}</select>
+      </div>
+      <button class="btn btn-primary" style="width:100%" onclick="addBill()">Add Bill</button>
+    </div>
+    <div class="card">
+      <div class="card-title">Your Bills & Subscriptions</div>
+      ${billRows}
+      ${state.bills.length>0?`<div class="divider"></div>
+      <div class="sum-row"><span class="label">Monthly total</span><span class="val">${formatCurrency(total)}</span></div>
+      <div class="sum-row"><span class="label">Still to pay</span><span class="val" style="color:var(--yellow)">${formatCurrency(unpaid)}</span></div>`:''}
+    </div>`;
+}
+
+function toggleBill(id){state.bills=state.bills.map(b=>b.id===id?{...b,paid:!b.paid}:b);saveState();render();}
+function deleteBill(id){state.bills=state.bills.filter(b=>b.id!==id);saveState();render();}
+function addBill(){
+  const name=document.getElementById('billName').value.trim();
+  const amt=parseFloat(document.getElementById('billAmt').value);
+  const day=parseInt(document.getElementById('billDay').value)||1;
+  const cat=document.getElementById('billCat').value;
+  if(!name||isNaN(amt)){showToast('⚠️ Please fill in name and amount');return;}
+  state.bills.push({id:Date.now(),name,amount:amt,dueDay:day,category:cat,paid:false});
+  saveState();showToast('✅ Bill added');render();
+}
+
+// ── Savings ───────────────────────────────────────────────────────────────────
+function renderSavings() {
+  const totalGoal=state.savings.reduce((s,g)=>s+g.goal,0);
+  const totalSaved=state.savings.reduce((s,g)=>s+g.saved,0);
+  const cards=state.savings.map(g=>{
+    const pct=Math.min((g.saved/g.goal)*100,100),remaining=g.goal-g.saved;
+    return `<div class="saving-card" style="border-left:4px solid ${g.color}">
+      <div class="saving-header">
+        <div>
+          <div class="saving-name">${g.name}</div>
+          <div class="saving-sub">${formatCurrency(g.saved)} saved of ${formatCurrency(g.goal)}${remaining>0?' · '+formatCurrency(remaining)+' to go':' · 🎉 Goal reached!'}</div>
+        </div>
+        <div class="saving-pct" style="color:${g.color}">${pct.toFixed(0)}%</div>
+      </div>
+      <div class="prog-track" style="height:10px"><div class="prog-fill" style="width:${pct}%;background:${g.color}"></div></div>
+      <div class="saving-add-row">
+        <input class="input" id="add-${g.id}" type="number" placeholder="Add amount (R)" style="flex:1" />
+        <button class="btn" style="background:${g.color};color:#000;font-weight:800;flex-shrink:0" onclick="addToSaving(${g.id})">+ Add</button>
+        <button onclick="deleteSaving(${g.id})" style="background:none;border:none;color:var(--muted);cursor:pointer;font-size:18px;padding:0 4px">🗑</button>
+      </div>
+    </div>`;
+  }).join('')||'<div class="empty"><div class="empty-icon">🏦</div>No savings goals yet — add your first one above</div>';
+
+  const colors=['#a78bfa','#fbbf24','#4ade80','#f472b6','#34d399','#60a5fa','#fb923c','#2dd4bf'];
+  const colorBtns=colors.map(c=>`<button onclick="setSavingColor('${c}')" id="colorBtn-${c}" style="width:26px;height:26px;border-radius:50%;background:${c};border:3px solid transparent;cursor:pointer;flex-shrink:0"></button>`).join('');
+
+  return `
+    <div class="card">
+      <div class="card-title">Add Savings Goal</div>
+      <div class="form-row">
+        <input class="input half" id="saveName" placeholder="Goal name" />
+        <input class="input half" id="saveGoal" type="number" placeholder="Target (R)" />
+      </div>
+      <div class="form-row">
+        <input class="input half" id="saveSaved" type="number" placeholder="Already saved (R)" />
+        <div style="display:flex;align-items:center;gap:5px;flex:1;flex-wrap:wrap">${colorBtns}</div>
+      </div>
+      <button class="btn btn-primary" style="width:100%" onclick="addSaving()">Add Goal</button>
+    </div>
+    ${state.savings.length>0?`<div class="card" style="margin-bottom:10px">
+      <div class="sum-row"><span class="label">Total saved</span><span class="val" style="color:var(--teal)">${formatCurrency(totalSaved)} / ${formatCurrency(totalGoal)}</span></div>
+    </div>`:''}
+    ${cards}`;
+}
+
+let selectedColor='#a78bfa';
+function setSavingColor(c){
+  selectedColor=c;
+  document.querySelectorAll('[id^="colorBtn-"]').forEach(b=>b.style.borderColor='transparent');
+  const btn=document.getElementById('colorBtn-'+c);
+  if(btn) btn.style.borderColor=isDark?'#fff':'#000';
+}
+function addToSaving(id){
+  const el=document.getElementById('add-'+id);
+  const amt=parseFloat(el.value)||0;
+  if(amt<=0){showToast('⚠️ Enter an amount');return;}
+  state.savings=state.savings.map(g=>g.id===id?{...g,saved:Math.min(g.saved+amt,g.goal)}:g);
+  saveState();showToast('✅ Savings updated');render();
+}
+function deleteSaving(id){state.savings=state.savings.filter(g=>g.id!==id);saveState();render();}
+function addSaving(){
+  const name=document.getElementById('saveName').value.trim();
+  const goal=parseFloat(document.getElementById('saveGoal').value);
+  const saved=parseFloat(document.getElementById('saveSaved').value)||0;
+  if(!name||isNaN(goal)||goal<=0){showToast('⚠️ Please fill in name and target');return;}
+  state.savings.push({id:Date.now(),name,goal,saved,color:selectedColor});
+  saveState();showToast('✅ Goal added');render();
+}
+
+// ── Init ──────────────────────────────────────────────────────────────────────
+document.getElementById('monthBadge').textContent = new Date().toLocaleString('en-ZA',{month:'long',year:'numeric'});
+
+if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js').catch(()=>{});}
+
+function hideSplash() {
+  const s = document.getElementById('splash');
+  if (s) { s.style.opacity = '0'; setTimeout(() => s.remove(), 500); }
+}
+
+try {
+  render();
+} catch(e) {
+  console.error('Mashiqa: render error', e);
+  // Reset corrupted state and try again
+  state = defaultState();
+  saveState();
+  try { render(); } catch(e2) { console.error('Mashiqa: render failed after reset', e2); }
+}
+
+// Hide splash — always fires regardless of render errors
+setTimeout(hideSplash, 1200);
+</script>
+</body>
+</html>
